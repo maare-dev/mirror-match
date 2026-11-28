@@ -1,0 +1,74 @@
+from pathlib import Path
+import cv2
+import numpy as np
+from pose_math import how_close
+from ultralytics import YOLO
+
+SOLDIER = np.array(
+    [
+        [0.0, -3.5, 1.0],
+        [-0.2, -3.7, 1.0],
+        [0.2, -3.7, 1.0],
+        [-0.4, -3.5, 1.0],
+        [0.4, -3.5, 1.0],
+        [-1.0, -2.5, 1.0],
+        [1.0, -2.5, 1.0],
+        [-1.1, -1.2, 1.0],
+        [1.1, -1.2, 1.0],
+        [-1.0, 0.1, 1.0],
+        [1.0, 0.1, 1.0],
+        [-0.6, 0.0, 1.0],
+        [0.6, 0.0, 1.0],
+        [-0.5, 2.0, 1.0],
+        [0.5, 2.0, 1.0],
+        [-0.4, 4.0, 1.0],
+        [0.4, 4.0, 1.0],
+    ],
+    dtype=np.float32,
+)
+
+
+def main():
+    model_path = Path(__file__).parent / "yolo26s-pose.pt"
+    model = YOLO(model_path)
+
+    cap = cv2.VideoCapture(0)
+
+    while cap.isOpened():
+        success, frame = cap.read()
+        if not success:
+            break
+
+        results = model(frame, verbose=False)
+
+        for result in results:
+            annotated_frame = result.plot()
+            percent = 0
+
+            if result.keypoints is not None and len(result.keypoints.data) > 0:
+                kpts = result.keypoints.data[0].cpu().numpy()
+                if kpts.shape[0] == 17:
+                    score = how_close(kpts, SOLDIER)
+                    percent = int(score * 100)
+
+            cv2.putText(
+                annotated_frame,
+                f"{percent}%",
+                (20, 50),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                1.5,
+                (0, 255, 0),
+                3,
+            )
+            cv2.imshow("YOLO Pose", annotated_frame)
+
+        key = cv2.waitKey(1) & 0xFF
+        if key == ord("q") or key == 27:
+            break
+
+    cap.release()
+    cv2.destroyAllWindows()
+
+
+if __name__ == "__main__":
+    main()
