@@ -21,5 +21,5 @@ def how_close(pose1, pose2):
   p2 = (pose2[good, :2] - c2).flatten()
 
   cos = np.dot(p1, p2) / (np.linalg.norm(p1) * np.linalg.norm(p2) + 1e-6)
-  return (cos + 1) / 2
+  return ((cos + 1) / 2)**6
 
