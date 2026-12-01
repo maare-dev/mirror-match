@@ -12,7 +12,7 @@ def generate_pose(tic, pose_name, pose):
         pose = POSES[pose_name]
     return pose_name, pose
 
-def  loop(poses):
+def loop(poses):
     current_pose_name, current_pose = poses
     success, frame = cap.read()
     if not success:
@@ -58,3 +58,19 @@ while cap.isOpened():
 
 cap.release()
 cv2.destroyAllWindows()
+
+
+
+
+"""
+
+<- тут переменные
+init graphics - создать окно
+loop:
+    input - ввод с камеры
+    logic
+    graphics
+    late input - обрабарываем клавиши
+exit
+
+"""
