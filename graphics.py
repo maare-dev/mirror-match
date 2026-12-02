@@ -1,7 +1,5 @@
 import cv2
 import numpy as np
-from fontTools.misc import timeTools
-from torch.special import hermite_polynomial_h
 
 from memory import *
 from view_pose import draw_pose_img
