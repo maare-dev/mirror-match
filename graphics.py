@@ -12,9 +12,10 @@ RIGHT_PLAYER_COLOR = (0, 255, 0)
 LINE_COLOR = (0, 0, 0)
 
 def init(title, width, height):
+    global _WINDOW, _WIN_TITLE
     _WIN_TITLE = title
-    WINDOW = np.zeros((width, height, 3), np.uint8)
-    cv2.imshow(title, WINDOW)
+    _WINDOW = np.zeros((width, height, 3), np.uint8)
+    cv2.imshow(title, _WINDOW)
 
 # ---=== AI CODE START ===---
 
@@ -92,6 +93,8 @@ def update(p1: PlayerInfo, p2: PlayerInfo, pose_name):
 
     if p1.side == p2.side:
         cv2.putText(_WINDOW, "YOU ARE IN ONE SIDE! CANNOT CONTINUE THE GAME", (10, h - 50), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 255), 2)
+    else:
+        ...
     # PlaysePose::side: 0-left 1-right
     # PlayerPose::percent: int to draw
     # PlayerPose::result: score for whole game
