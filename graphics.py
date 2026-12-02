@@ -11,10 +11,18 @@ LEFT_PLAYER_COLOR = (255, 0, 0)
 RIGHT_PLAYER_COLOR = (0, 255, 0)
 LINE_COLOR = (0, 0, 0)
 
+POSE_CONNECTIONS = [
+    (11, 12), (11, 23), (12, 24), (23, 24),
+    (11, 13), (13, 15),
+    (12, 14), (14, 16),
+    (23, 25), (25, 27),
+    (24, 26), (26, 28)
+]
+
 def init(title, width, height):
     global _WINDOW, _WIN_TITLE
     _WIN_TITLE = title
-    _WINDOW = np.zeros((width, height, 3), np.uint8)
+    _WINDOW = np.zeros((height, width, 3), np.uint8)
     cv2.imshow(title, _WINDOW)
 
 # ---=== AI CODE START ===---
@@ -82,9 +90,54 @@ def _overlay_image(bg, fg, center_x, center_y, scale=1.0, angle=0):
 
     return bg
 
+def _get_point_px(landmark, x_offset, area_w, area_h):
+    """Переводит ключевую точку в пиксели экрана."""
+    x = landmark.x if hasattr(landmark, "x") else landmark[0]
+    y = landmark.y if hasattr(landmark, "y") else landmark[1]
+    vis = getattr(landmark, "visibility", 1.0)
+
+    if vis < 0.5:
+        return None
+
+    # Если координаты нормализованы (0.0 .. 1.0)
+    if 0.0 <= x <= 1.0 and 0.0 <= y <= 1.0:
+        return (int(x_offset + x * area_w), int(y * area_h))
+
+    # Если координаты уже переданы в пикселях
+    return (int(x), int(y))
+
+def _draw_player_skeleton(img, player: PlayerInfo, color, x_offset, area_w, area_h):
+    """Отрисовывает скелет игрока."""
+    if player.pose is None:
+        return
+
+    landmarks = player.pose.landmark if hasattr(player.pose, "landmark") else player.pose
+    if not landmarks:
+        return
+
+    # Линии костей
+    for start_idx, end_idx in POSE_CONNECTIONS:
+        if start_idx < len(landmarks) and end_idx < len(landmarks):
+            pt1 = _get_point_px(landmarks[start_idx], x_offset, area_w, area_h)
+            pt2 = _get_point_px(landmarks[end_idx], x_offset, area_w, area_h)
+            if pt1 and pt2:
+                cv2.line(img, pt1, pt2, color, 4)
+
+    # Суставы
+    for idx in range(11, min(29, len(landmarks))):
+        pt = _get_point_px(landmarks[idx], x_offset, area_w, area_h)
+        if pt:
+            cv2.circle(img, pt, 6, color, -1)
+
+    # Голова (по точке носа)
+    nose = _get_point_px(landmarks[0], x_offset, area_w, area_h)
+    if nose:
+        cv2.circle(img, nose, 18, color, 3)
+
 # ---=== AI CODE END ===---
 
 def update(p1: PlayerInfo, p2: PlayerInfo, pose_name):
+    _WINDOW.fill(255)
     h, w, c = _WINDOW.shape
     cv2.line(_WINDOW, (w // 2, 0), (w // 2, h), LINE_COLOR, 2)
     pose_img = draw_pose_img(pose_name)
@@ -96,7 +149,22 @@ def update(p1: PlayerInfo, p2: PlayerInfo, pose_name):
     if p1.side == p2.side:
         cv2.putText(_WINDOW, "YOU ARE IN ONE SIDE! CANNOT CONTINUE THE GAME", (10, h - 50), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 255), 2)
     else:
-        ...
+        left_p = p1 if p1.side == 0 else p2
+        right_p = p2 if p1.side == 0 else p1
+
+        # Отрисовка скелетов в левой и правой половинах экрана
+        _draw_player_skeleton(_WINDOW, left_p, LEFT_PLAYER_COLOR, 0, half_w, h)
+        _draw_player_skeleton(_WINDOW, right_p, RIGHT_PLAYER_COLOR, half_w, half_w, h)
+
+        # Вывод процента совпадения и общего счета
+        cv2.putText(_WINDOW, f"Match: {left_p.percent}%", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.9, LEFT_PLAYER_COLOR, 2)
+        cv2.putText(_WINDOW, f"Score: {left_p.result}", (20, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.9, LEFT_PLAYER_COLOR, 2)
+
+        cv2.putText(_WINDOW, f"Match: {right_p.percent}%", (half_w + 20, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.9,
+                    RIGHT_PLAYER_COLOR, 2)
+        cv2.putText(_WINDOW, f"Score: {right_p.result}", (half_w + 20, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.9,
+                    RIGHT_PLAYER_COLOR, 2)
+
     # PlaysePose::side: 0-left 1-right
     # PlayerPose::percent: int to draw
     # PlayerPose::result: score for whole game
