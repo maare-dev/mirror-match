@@ -139,6 +139,7 @@ def _draw_player_skeleton(img, player: PlayerInfo, color, x_offset, area_w, area
 def update(p1: PlayerInfo, p2: PlayerInfo, pose_name):
     _WINDOW.fill(255)
     h, w, c = _WINDOW.shape
+    half_w = w // 2
     cv2.line(_WINDOW, (w // 2, 0), (w // 2, h), LINE_COLOR, 2)
     pose_img = draw_pose_img(pose_name)
     pose_h, pose_w, pose_c = pose_img.shape
