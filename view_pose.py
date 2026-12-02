@@ -56,9 +56,10 @@ SKELETON = [
     (11, 13), (13, 15), (12, 14), (14, 16),
 ]
 
-print("available poses:", ", ".join(POSES.keys()))
-names = list(input("pose name: ").split())
-if names == ['all']:
-    names = POSES
-for name in names:
-    draw_pose(name)
+if __name__ == "__main__":
+    print("available poses:", ", ".join(POSES.keys()))
+    names = list(input("pose name: ").split())
+    if names == ['all']:
+        names = POSES
+    for name in names:
+        draw_pose(name)
