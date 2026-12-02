@@ -112,7 +112,7 @@ def _draw_player_skeleton(img, player: PlayerInfo, color, x_offset, area_w, area
         return
 
     landmarks = player.pose.landmark if hasattr(player.pose, "landmark") else player.pose
-    if not landmarks:
+    if len(landmarks) == 0:
         return
 
     # Линии костей
