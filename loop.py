@@ -11,6 +11,7 @@ from memory import PlayerInfo
 def loop():
     p1 = PlayerInfo()
     p2 = PlayerInfo()
+    p2.side = 1
     model_path = Path(__file__).parent / "yolo26s-pose.pt"
     model = YOLO(model_path)
     current_pose = random.choice(list(POSES.keys()))
@@ -20,16 +21,25 @@ def loop():
         success, frame = cap.read()
         if not success:
             return
-        results = model(frame, verbose=False)
+        frame_l = frame[frame.shape[0]:]
+        frame_r = frame[:frame.shape[0]]
+        result_l = model(frame_l, verbose=False)
+        result_r = model(frame_r, verbose=False)
         if frames % 150 == 0:
             frames = 0
             current_pose = random.choice(list(POSES.keys()))
-        for result in results:
+        for result in result_l:
             if result.keypoints is not None and len(result.keypoints.data) > 0:
                 p1.pose = result.keypoints.data[0].cpu().numpy()
                 if p1.pose.shape[0] == 17:
                     score = how_close(p1.pose, POSES[current_pose])
                     p1.percent = int(score * 100)
+        for result in result_r:
+            if result.keypoints is not None and len(result.keypoints.data) > 0:
+                p2.pose = result.keypoints.data[0].cpu().numpy()
+                if p2.pose.shape[0] == 17:
+                    score = how_close(p2.pose, POSES[current_pose])
+                    p2.percent = int(score * 100)
         graphics.update(p1, p2, current_pose)
         key = cv2.waitKey(1) & 0xFF
         if key == ord("q") or key == 27:
