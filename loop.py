@@ -28,7 +28,7 @@ def loop():
             if result.keypoints is not None and len(result.keypoints.data) > 0:
                 p1.pose = result.keypoints.data[0].cpu().numpy()
                 if p1.pose.shape[0] == 17:
-                    score = how_close(p1.pose, current_pose)
+                    score = how_close(p1.pose, POSES[current_pose])
                     p1.percent = int(score * 100)
         graphics.update(p1, p2, current_pose)
         key = cv2.waitKey(1) & 0xFF
