@@ -13,21 +13,26 @@ def loop():
     p2 = PlayerInfo()
     model_path = Path(__file__).parent / "yolo26s-pose.pt"
     model = YOLO(model_path)
-    p1.pose = POSES[random.choice(list(POSES.keys()))]
+    current_pose = random.choice(list(POSES.keys()))
     cap = cv2.VideoCapture(0)
+    frames = 0
     while cap:
         success, frame = cap.read()
         if not success:
             return
         results = model(frame, verbose=False)
+        if frames % 150 == 0:
+            frames = 0
+            current_pose = random.choice(list(POSES.keys()))
         for result in results:
             if result.keypoints is not None and len(result.keypoints.data) > 0:
-                kpts = result.keypoints.data[0].cpu().numpy()
-                if kpts.shape[0] == 17:
-                    score = how_close(kpts, p1.pose)
+                p1.pose = result.keypoints.data[0].cpu().numpy()
+                if p1.pose.shape[0] == 17:
+                    score = how_close(p1.pose, current_pose)
                     p1.percent = int(score * 100)
-        graphics.update(p1, p2, p1.pose)
+        graphics.update(p1, p2, current_pose)
         key = cv2.waitKey(1) & 0xFF
         if key == ord("q") or key == 27:
             return
+        frames += 1
     graphics.clear()
