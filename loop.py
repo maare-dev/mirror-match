@@ -21,8 +21,8 @@ def loop():
         success, frame = cap.read()
         if not success:
             return
-        frame_l = frame[frame.shape[0]:]
-        frame_r = frame[:frame.shape[0]]
+        frame_l = frame
+        frame_r = frame
         result_l = model(frame_l, verbose=False)
         result_r = model(frame_r, verbose=False)
         if frames % 150 == 0:
