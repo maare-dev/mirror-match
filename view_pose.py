@@ -3,7 +3,7 @@ import numpy as np
 from poses import POSES
 
 
-def draw_pose(name):
+def draw_pose_img(name):
     if name not in POSES:
         print("pose not found")
     else:
@@ -32,6 +32,17 @@ def draw_pose(name):
                 cv2.putText(img, str(i), (px + 8, py - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (200, 200, 200), 1)
 
         cv2.putText(img, f"pose: {name}", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 2)
+        return img
+    return None
+
+
+def draw_pose(name):
+    if name not in POSES:
+        print("pose not found")
+    else:
+        img = draw_pose_img(name)
+        if img is None:
+            return
         cv2.putText(img, "press any key to exit", (20, 575), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (150, 150, 150), 1)
 
         cv2.imshow("pose view", img)

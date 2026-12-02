@@ -1,16 +1,105 @@
 import cv2
 import numpy as np
-from memory import *
+from fontTools.misc import timeTools
+from torch.special import hermite_polynomial_h
 
-WINDOW = None
+from memory import *
+from view_pose import draw_pose_img
+
+_WINDOW = None
+_WIN_TITLE = ""
 TITLE = "Mirror Match"
+LEFT_PLAYER_COLOR = (255, 0, 0)
+RIGHT_PLAYER_COLOR = (0, 255, 0)
+LINE_COLOR = (0, 0, 0)
 
 def init(title, width, height):
-    WINDOW = np.zeros((height, width, 3), np.uint8)
+    _WIN_TITLE = title
+    WINDOW = np.zeros((width, height, 3), np.uint8)
     cv2.imshow(title, WINDOW)
 
-def update(p1: PlayerInfo, p2: PlayerInfo, pose):
-    pass
+# ---=== AI CODE START ===---
+
+def _overlay_image(bg, fg, center_x, center_y, scale=1.0, angle=0):
+    """
+    bg: фоновое изображение (BGR)
+    fg: вставляемое изображение (BGR или BGRA с прозрачностью)
+    center_x, center_y: координаты центра вставки на фоне
+    scale: коэффициент масштабирования (1.0 = исходный размер)
+    angle: угол поворота в градусах (против часовой стрелки)
+    """
+    # 1. Добавляем альфа-канал, если его нет (чтобы углы при повороте стали прозрачными)
+    if fg.shape[2] == 3:
+        fg = cv2.cvtColor(fg, cv2.COLOR_BGR2BGRA)
+
+    h, w = fg.shape[:2]
+
+    # 2. Получаем матрицу поворота и масштабирования вокруг центра картинки
+    M = cv2.getRotationMatrix2D((w / 2, h / 2), angle, scale)
+
+    # 3. Вычисляем новые габариты рамки, чтобы повернутая картинка не обрезалась
+    cos = np.abs(M[0, 0])
+    sin = np.abs(M[0, 1])
+    new_w = int((h * sin) + (w * cos))
+    new_h = int((h * cos) + (w * sin))
+
+    # Сдвигаем центр преобразования в центр новой рамки
+    M[0, 2] += (new_w / 2) - (w / 2)
+    M[1, 2] += (new_h / 2) - (h / 2)
+
+    # Применяем поворот и масштаб (пустые края заполняются прозрачным цветом (0,0,0,0))
+    rotated = cv2.warpAffine(
+        fg,
+        M,
+        (new_w, new_h),
+        flags=cv2.INTER_LINEAR,
+        borderMode=cv2.BORDER_CONSTANT,
+        borderValue=(0, 0, 0, 0),
+    )
+
+    # 4. Вычисляем координаты вставки на фоне и обрезаем, если выходим за края фона
+    x1, y1 = int(center_x - new_w / 2), int(center_y - new_h / 2)
+    x2, y2 = x1 + new_w, y1 + new_h
+
+    bg_h, bg_w = bg.shape[:2]
+    fg_x1, fg_y1 = max(0, -x1), max(0, -y1)
+    fg_x2, fg_y2 = new_w - max(0, x2 - bg_w), new_h - max(0, y2 - bg_h)
+
+    bg_x1, bg_y1 = max(0, x1), max(0, y1)
+    bg_x2, bg_y2 = min(bg_w, x2), min(bg_h, y2)
+
+    # Если картинка полностью за пределами фона — ничего не делаем
+    if bg_x1 >= bg_x2 or bg_y1 >= bg_y2:
+        return bg
+
+    # 5. Смешиваем слои по альфа-каналу (альфа-блендинг)
+    fg_crop = rotated[fg_y1:fg_y2, fg_x1:fg_x2]
+    bg_crop = bg[bg_y1:bg_y2, bg_x1:bg_x2]
+
+    alpha = fg_crop[:, :, 3:4] / 255.0
+    bg[bg_y1:bg_y2, bg_x1:bg_x2] = (
+        fg_crop[:, :, :3] * alpha + bg_crop * (1 - alpha)
+    ).astype(np.uint8)
+
+    return bg
+
+# ---=== AI CODE END ===---
+
+def update(p1: PlayerInfo, p2: PlayerInfo, pose_name):
+    h, w, c = _WINDOW.shape
+    pose_img = draw_pose_img(pose_name)
+    cv2.line(_WINDOW, (w // 2, 0), (w // 2, h), LINE_COLOR, 2)
+    pose_h, pose_w, pose_c = pose_img.shape
+    _overlay_image(_WINDOW, pose_img, w // 2, pose_h // 2)
+
+    if p1.side == p2.side:
+        cv2.putText(_WINDOW, "YOU ARE IN ONE SIDE! CANNOT CONTINUE THE GAME", (10, h - 50), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 255), 2)
+    # PlaysePose::side: 0-left 1-right
+    # PlayerPose::percent: int to draw
+    # PlayerPose::result: score for whole game
+    # PlayerPose::pose: detected pose to draw
+
+    cv2.imshow(_WIN_TITLE, _WINDOW)
 
 def clear():
     cv2.destroyAllWindows()
