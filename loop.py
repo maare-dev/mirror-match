@@ -23,8 +23,9 @@ def loop():
         frame = cv2.flip(frame, 1)
         if not success:
             return
-        frame_l = frame
-        frame_r = frame
+        half_image = frame.shape[1]//2
+        frame_l = frame[:, half_image:]
+        frame_r = frame[:, :half_image]
         result_l = model(frame_l, verbose=False)
         result_r = model(frame_r, verbose=False)
         if frames % refresh_rate == 0:
@@ -33,12 +34,14 @@ def loop():
         for result in result_l:
             if result.keypoints is not None and len(result.keypoints.data) > 0:
                 p1.pose = result.keypoints.data[0].cpu().numpy()
+                p1.pose[:, 0] += half_image
                 if p1.pose.shape[0] == 17:
                     score = how_close(p1.pose, POSES[current_pose])
                     p1.percent = int(score * 100)
         for result in result_r:
             if result.keypoints is not None and len(result.keypoints.data) > 0:
                 p2.pose = result.keypoints.data[0].cpu().numpy()
+
                 if p2.pose.shape[0] == 17:
                     score = how_close(p2.pose, POSES[current_pose])
                     p2.percent = int(score * 100)
