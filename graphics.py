@@ -137,7 +137,6 @@ def _draw_player_skeleton(img, player: PlayerInfo, color, x_offset, area_w, area
 # ---=== AI CODE END ===---
 
 def update(p1: PlayerInfo, p2: PlayerInfo, pose_name):
-    _WINDOW.fill(255)
     h, w, c = _WINDOW.shape
     half_w = w // 2
     cv2.line(_WINDOW, (w // 2, 0), (w // 2, h), LINE_COLOR, 2)
@@ -172,6 +171,7 @@ def update(p1: PlayerInfo, p2: PlayerInfo, pose_name):
     # PlayerPose::pose: detected pose to draw
 
     cv2.imshow(_WIN_TITLE, _WINDOW)
+    _WINDOW.fill(255)
 
 def clear():
     cv2.destroyAllWindows()
