@@ -142,15 +142,15 @@ def update(p1: PlayerInfo, p2: PlayerInfo, pose_name):
     cv2.line(_WINDOW, (w // 2, 0), (w // 2, h), LINE_COLOR, 2)
     pose_img = draw_pose_img(pose_name)
     pose_h, pose_w, pose_c = pose_img.shape
-    target_pose_w = w//10 * 4
+    target_pose_w = w//10 * 2
     pose_scale = target_pose_w / pose_w
     _overlay_image(_WINDOW, pose_img, w // 2, pose_h // 2 * pose_scale, pose_scale)
 
     if p1.side == p2.side:
         cv2.putText(_WINDOW, "YOU ARE IN ONE SIDE! CANNOT CONTINUE THE GAME", (10, h - 50), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 255), 2)
     else:
-        left_p = p2 if p2.side == 0 else p1
-        right_p = p1 if p2.side == 0 else p2
+        left_p = p2 if p1.side == 0 else p1
+        right_p = p1 if p1.side == 0 else p2
 
         # Отрисовка скелетов в левой и правой половинах экрана
         _draw_player_skeleton(_WINDOW, left_p, LEFT_PLAYER_COLOR, 0, half_w, h)
