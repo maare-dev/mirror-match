@@ -15,7 +15,7 @@ def window_scale():
     return frame.shape
 
 def main():
-    x, y = window_scale()[0], window_scale()[1]
+    y, x = window_scale()[0], window_scale()[1]
     graphics.init(graphics.TITLE, x, y)
     menu()
     loop()
