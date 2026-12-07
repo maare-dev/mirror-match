@@ -17,7 +17,7 @@ def loop():
     current_pose = random.choice(list(POSES.keys()))
     cap = cv2.VideoCapture(0)
     frames = 0
-    refresh_rate = 120
+    refresh_rate = 90
     while cap:
         success, frame = cap.read()
         frame = cv2.flip(frame, 1)
@@ -38,6 +38,7 @@ def loop():
                 if p1.pose.shape[0] == 17:
                     score = how_close(p1.pose, POSES[current_pose])
                     p1.percent = int(score * 100)
+                    p1.result += int(score * 10)
         for result in result_r:
             if result.keypoints is not None and len(result.keypoints.data) > 0:
                 p2.pose = result.keypoints.data[0].cpu().numpy()
@@ -45,6 +46,7 @@ def loop():
                 if p2.pose.shape[0] == 17:
                     score = how_close(p2.pose, POSES[current_pose])
                     p2.percent = int(score * 100)
+                    p2.result += int(score * 10)
         graphics._WINDOW = frame
         graphics.update(p1, p2, current_pose)
         key = cv2.waitKey(1) & 0xFF
