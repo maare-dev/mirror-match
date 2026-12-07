@@ -147,7 +147,7 @@ def update(p1: PlayerInfo, p2: PlayerInfo, pose_name):
     cv2.line(_WINDOW, (w // 2, 0), (w // 2, h), LINE_COLOR, 2)
     pose_img = draw_pose_img(pose_name)
     pose_h, pose_w, pose_c = pose_img.shape
-    target_pose_w = w//10 * 2
+    target_pose_w = w//4
     pose_scale = target_pose_w / pose_w
     _overlay_image(_WINDOW, pose_img, w // 2, pose_h // 2 * pose_scale, pose_scale)
 
