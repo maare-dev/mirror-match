@@ -29,9 +29,7 @@ def draw_pose_img(name):
             px, py, conf = points[i]
             if conf >= 0.5:
                 cv2.circle(img, (px, py), 6, (0, 255, 0), -1)
-                cv2.putText(img, str(i), (px + 8, py - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (200, 200, 200), 1)
 
-        cv2.putText(img, f"pose: {name}", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 2)
         return img
     return None
 
@@ -44,6 +42,7 @@ def draw_pose(name):
         if img is None:
             return
         cv2.putText(img, "press any key to exit", (20, 575), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (150, 150, 150), 1)
+        cv2.putText(img, f"pose: {name}", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 2)
 
         cv2.imshow("pose view", img)
         cv2.waitKey(0)
