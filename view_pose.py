@@ -8,9 +8,9 @@ def draw_pose_img(name):
         print("pose not found")
     else:
         pose = POSES[name]
-        img = np.zeros((600, 600, 3), dtype=np.uint8)
+        img = np.zeros((600, 400, 3), dtype=np.uint8)
         scale = 45
-        offset_x = 300
+        offset_x = 200
         offset_y = 320
 
         points = []
