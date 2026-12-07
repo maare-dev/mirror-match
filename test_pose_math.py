@@ -3,6 +3,7 @@ import cv2
 import numpy as np
 from pose_math import how_close
 from ultralytics import YOLO
+from current_camera import CURRENT_CAMERA
 
 SOLDIER = np.array(
     [
@@ -32,7 +33,7 @@ def main():
     model_path = Path(__file__).parent / "yolo26s-pose.pt"
     model = YOLO(model_path)
 
-    cap = cv2.VideoCapture(0)
+    cap = cv2.VideoCapture(CURRENT_CAMERA)
 
     while cap.isOpened():
         success, frame = cap.read()

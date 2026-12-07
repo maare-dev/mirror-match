@@ -1,2 +1,6 @@
+import graphics
+
 def menu():
-    return
+    play_pressed = False
+    while not play_pressed:
+        play_pressed = graphics.menu_update()

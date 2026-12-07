@@ -7,6 +7,7 @@ import graphics
 from ultralytics import YOLO
 import random
 from memory import PlayerInfo
+from current_camera import CURRENT_CAMERA
 
 def loop():
     p1 = PlayerInfo()
@@ -15,7 +16,7 @@ def loop():
     model_path = Path(__file__).parent / "yolo26s-pose.pt"
     model = YOLO(model_path)
     current_pose = random.choice(list(POSES.keys()))
-    cap = cv2.VideoCapture(0)
+    cap = cv2.VideoCapture(CURRENT_CAMERA)
     frames = 0
     refresh_rate = 90
     while cap:

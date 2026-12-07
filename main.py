@@ -1,6 +1,4 @@
-from pathlib import Path
-import cv2
-from ultralytics import YOLO
+from current_camera import CURRENT_CAMERA
 
 from menu import *
 from loop import *
@@ -10,7 +8,7 @@ def exit_correctly():
     graphics.clear()
 
 def window_scale():
-    cap = cv2.VideoCapture(0)
+    cap = cv2.VideoCapture(CURRENT_CAMERA)
     success, frame = cap.read()
     return frame.shape
 

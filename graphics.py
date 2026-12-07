@@ -136,6 +136,11 @@ def _draw_player_skeleton(img, player: PlayerInfo, color, x_offset, area_w, area
 
 # ---=== AI CODE END ===---
 
+def menu_update():
+    cv2.imshow(_WIN_TITLE, _WINDOW)
+    _WINDOW.fill(255)
+    return True
+
 def update(p1: PlayerInfo, p2: PlayerInfo, pose_name):
     h, w, c = _WINDOW.shape
     half_w = w // 2
