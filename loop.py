@@ -41,7 +41,7 @@ def loop():
         elif frames == 0:
             frames = 1
         else:
-            return
+            print(p1.result, p2.result)
         for result in result_l:
             if result.keypoints is not None and len(result.keypoints.data) > 0:
                 p1.pose = result.keypoints.data[0].cpu().numpy()
@@ -52,7 +52,6 @@ def loop():
         for result in result_r:
             if result.keypoints is not None and len(result.keypoints.data) > 0:
                 p2.pose = result.keypoints.data[0].cpu().numpy()
-
                 if p2.pose.shape[0] == 17:
                     score = how_close(p2.pose, POSES[current_pose])
                     p2.percent = int(score * 100)
