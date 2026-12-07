@@ -27,6 +27,9 @@ def draw_pose_img(name):
 
         for i in range(len(points)):
             px, py, conf = points[i]
+            if i == 0:
+                cv2.circle(img, (px, py), 24, (0, 255, 0), -1)
+                continue
             if conf >= 0.5:
                 cv2.circle(img, (px, py), 6, (0, 255, 0), -1)
 
