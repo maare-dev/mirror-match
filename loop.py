@@ -18,7 +18,7 @@ def loop():
     current_pose = random.choice(list(POSES.keys()))
     cap = cv2.VideoCapture(CURRENT_CAMERA)
     frames = 0
-    refresh_rate = 90
+    refresh_rate = 60
     while cap:
         success, frame = cap.read()
         frame = cv2.flip(frame, 1)
