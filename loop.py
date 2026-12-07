@@ -29,14 +29,19 @@ def loop():
         frame_r = frame[:, :half_image]
         result_l = model(frame_l, verbose=False)
         result_r = model(frame_r, verbose=False)
-        if frames % refresh_rate == 0:
-            if p1.percent >= p2.percent:
-                p1.result += 1
-            if p1.percent <= p2.percent:
-                p2.result += 1
-            refresh_rate -= 1
-            frames = 0
-            current_pose = random.choice(list(POSES.keys()))
+        if refresh_rate > 0 and frames > 0:
+            if frames % refresh_rate == 0:
+                if p1.percent >= p2.percent:
+                    p1.result += 1
+                if p1.percent <= p2.percent:
+                    p2.result += 1
+                refresh_rate -= 1
+                frames = 1
+                current_pose = random.choice(list(POSES.keys()))
+        elif frames == 0:
+            frames = 1
+        else:
+            return
         for result in result_l:
             if result.keypoints is not None and len(result.keypoints.data) > 0:
                 p1.pose = result.keypoints.data[0].cpu().numpy()
