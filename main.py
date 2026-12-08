@@ -4,20 +4,19 @@ from menu import *
 from loop import *
 import graphics
 
-def exit_correctly():
+def exit_correctly(cap):
+    cap.release()
     graphics.clear()
 
-def window_scale():
-    cap = cv2.VideoCapture(CURRENT_CAMERA)
-    success, frame = cap.read()
-    return frame.shape
-
 def main():
-    y, x = window_scale()[0], window_scale()[1]
+    cap = cv2.VideoCapture(CURRENT_CAMERA)
+    _, _ = cap.read()
+    x = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+    y = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     graphics.init(graphics.TITLE, x, y)
     menu()
-    loop()
-    exit_correctly()
+    loop(cap)
+    exit_correctly(cap)
 
 if __name__ == "__main__":
     main()

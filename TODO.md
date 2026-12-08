@@ -10,10 +10,10 @@ Legend:<br>
 [ ] create other files for main(DO NOT WRITE ALL PROJECT IN main.py !!!)
 
 
-[-] create loop.py, write it
+[ ] create loop.py, write it
 
 
-[x] rewrite main.py, use all files, finish coding project
+[-] rewrite main.py, use all files, finish coding project
 
 
 [x] check all files (twice) on bugs, THINK AS A HACKER!!!

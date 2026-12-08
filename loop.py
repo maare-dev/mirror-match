@@ -9,14 +9,13 @@ import random
 from memory import PlayerInfo
 from current_camera import CURRENT_CAMERA
 
-def loop():
+def loop(cap):
     p1 = PlayerInfo()
     p2 = PlayerInfo()
     p2.side = 1
     model_path = Path(__file__).parent / "yolo26s-pose.pt"
     model = YOLO(model_path)
     current_pose = random.choice(list(POSES.keys()))
-    cap = cv2.VideoCapture(CURRENT_CAMERA)
     frames = 0
     refresh_rate = 60
     while cap:
