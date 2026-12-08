@@ -42,6 +42,7 @@ def loop():
             frames = 1
         else:
             print(p1.result, p2.result)
+            return
         for result in result_l:
             if result.keypoints is not None and len(result.keypoints.data) > 0:
                 p1.pose = result.keypoints.data[0].cpu().numpy()
