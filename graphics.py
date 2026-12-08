@@ -138,7 +138,7 @@ def _draw_player_skeleton(img, player: PlayerInfo, color, x_offset, area_w, area
 # ---=== AI CODE END ===---
 
 def menu_update():
-    cv2.putText(_WINDOW, big_texts.TUTORIAL_TEXT, (0, 0), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 0), 2)
+    cv2.putText(_WINDOW, big_texts.TUTORIAL_TEXT, (0, 20), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 0), 2)
     cv2.imshow(_WIN_TITLE, _WINDOW)
     _WINDOW.fill(255)
     return False

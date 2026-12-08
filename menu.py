@@ -3,7 +3,8 @@ import cv2
 
 def _mouse_callback(event, x, y, flags, param):
     global play_pressed
-    play_pressed = True
+    if event == cv2.EVENT_LBUTTONUP:
+        play_pressed = True
 play_pressed = False
 def menu():
     global play_pressed
