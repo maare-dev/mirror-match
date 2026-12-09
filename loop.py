@@ -40,7 +40,7 @@ def loop(cap):
         elif frames == 0:
             frames = 1
         else:
-            print('Right:', p1.result, 'Left:', p2.result)
+            print('Left:', p2.result, 'Right:', p1.result)
             return
         for result in result_l:
             if result.keypoints is not None and len(result.keypoints.data) > 0:
