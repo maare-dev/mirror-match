@@ -4,6 +4,7 @@ from menu import *
 from loop import *
 import graphics
 import platform
+from ending import *
 
 def exit_correctly(cap):
     cap.release()
@@ -22,7 +23,8 @@ def main():
     y = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     graphics.init(graphics.TITLE, x, y)
     menu()
-    loop(cap)
+    r_left, r_right = loop(cap)
+    ending(r_left, r_right)
     exit_correctly(cap)
 
 if __name__ == "__main__":

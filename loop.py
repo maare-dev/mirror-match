@@ -22,7 +22,7 @@ def loop(cap):
         success, frame = cap.read()
         frame = cv2.flip(frame, 1)
         if not success:
-            return
+            return p2.result, p1.result
         half_image = frame.shape[1]//2
         frame_l = frame[:, half_image:]
         frame_r = frame[:, :half_image]
@@ -40,8 +40,7 @@ def loop(cap):
         elif frames == 0:
             frames = 1
         else:
-            print('Left:', p2.result, 'Right:', p1.result)
-            return
+            return p2.result, p1.result
         for result in result_l:
             if result.keypoints is not None and len(result.keypoints.data) > 0:
                 p1.pose = result.keypoints.data[0].cpu().numpy()
@@ -59,6 +58,6 @@ def loop(cap):
         graphics.update(p1, p2, current_pose)
         key = cv2.waitKey(1) & 0xFF
         if key == ord("q") or key == 27:
-            return
+            return p2.result, p1.result
         frames += 1
     graphics.clear()

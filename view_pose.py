@@ -23,7 +23,7 @@ def draw_pose_img(name):
             x1, y1, c1 = points[idx1]
             x2, y2, c2 = points[idx2]
             if c1 >= 0.5 and c2 >= 0.5:
-                cv2.line(img, (x1, y1), (x2, y2), (255, 150, 0), 3)
+                cv2.line(img, (x1, y1), (x2, y2), (0, 255, 0), 8)
 
         for i in range(len(points)):
             px, py, conf = points[i]
@@ -31,7 +31,7 @@ def draw_pose_img(name):
                 cv2.circle(img, (px, py), 24, (0, 255, 0), -1)
                 continue
             if conf >= 0.5:
-                cv2.circle(img, (px, py), 6, (0, 255, 0), -1)
+                cv2.circle(img, (px, py), 4, (0, 255, 0), -1)
 
         return img
     return None

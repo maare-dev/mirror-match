@@ -12,3 +12,9 @@ and wearing form-fitting clothing
 (skirts are also fine).
 
 Click anywhere to start playing."""
+
+def ENDING_TEXT(r_left, r_right):
+    return f"""
+Result: left - {r_left}, right - {r_right}.
+
+Click anywhere to start playing."""

@@ -11,5 +11,5 @@ def menu():
     cv2.setMouseCallback(graphics._WIN_TITLE, _mouse_callback)
     play_pressed = False
     while not play_pressed:
-        play_pressed = graphics.menu_update()
+        graphics.menu_update()
         cv2.waitKey(1)

@@ -9,7 +9,7 @@ _WINDOW = None
 _WIN_TITLE = ""
 TITLE = "Mirror Match"
 LEFT_PLAYER_COLOR = (255, 0, 0)
-RIGHT_PLAYER_COLOR = (0, 255, 0)
+RIGHT_PLAYER_COLOR = (0, 0, 255)
 LINE_COLOR = (0, 0, 0)
 
 POSE_CONNECTIONS = [
@@ -137,11 +137,15 @@ def _draw_player_skeleton(img, player: PlayerInfo, color, x_offset, area_w, area
 
 # ---=== AI CODE END ===---
 
+def ending_update(r_left, r_right):
+    cv2.putText(_WINDOW, big_texts.ENDING_TEXT(r_left, r_right), (0, 20), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 0), 2)
+    cv2.imshow(_WIN_TITLE, _WINDOW)
+    _WINDOW.fill(255)
+
 def menu_update():
     cv2.putText(_WINDOW, big_texts.TUTORIAL_TEXT, (0, 20), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 0), 2)
     cv2.imshow(_WIN_TITLE, _WINDOW)
     _WINDOW.fill(255)
-    return False
 
 def update(p1: PlayerInfo, p2: PlayerInfo, pose_name):
     h, w, c = _WINDOW.shape
