@@ -192,7 +192,7 @@ def update(p1: PlayerInfo, p2: PlayerInfo, pose_name, how_many_poses=2):
     font = cv2.FONT_HERSHEY_SIMPLEX
 
     if how_many_poses != 2:
-        amp_text = "AAA! Many people!"
+        amp_text = "AAA! Too many people!"
         (amp_size, _), _ = cv2.getTextSize(amp_text, font, 1.0, 2)
         cv2.putText(_WINDOW, amp_text, ((w-amp_size)//2, h - 50), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 255), 2)
 
