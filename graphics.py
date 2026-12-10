@@ -11,6 +11,7 @@ TITLE = "Mirror Match"
 LEFT_PLAYER_COLOR = (255, 0, 0)
 RIGHT_PLAYER_COLOR = (0, 0, 255)
 LINE_COLOR = (0, 0, 0)
+MIN_CONFIDENCE = 0.5
 
 POSE_CONNECTIONS = [
     (5, 6), (5, 11), (6, 12), (11, 12),
@@ -91,13 +92,22 @@ def _overlay_image(bg, fg, center_x, center_y, scale=1.0, angle=0):
 
     return bg
 
-def _get_point_px(landmark, x_offset, area_w, area_h):
-    """Переводит ключевую точку в пиксели экрана."""
-    x = landmark.x if hasattr(landmark, "x") else landmark[0]
-    y = landmark.y if hasattr(landmark, "y") else landmark[1]
-    vis = getattr(landmark, "visibility", 1.0)
+def _get_point_px(landmark, x_offset, area_w, area_h, min_conf=MIN_CONFIDENCE):
+    """Переводит ключевую точку в пиксели экрана, отсеивая точки с низкой уверенностью."""
+    if hasattr(landmark, "x"):
+        x, y = landmark.x, landmark.y
+        # В MediaPipe/YOLO уверенность может называться visibility, presence или score
+        conf = getattr(landmark, "visibility", getattr(landmark, "score", 1.0))
+    elif isinstance(landmark, dict):
+        x, y = landmark["x"], landmark["y"]
+        conf = landmark.get("visibility", landmark.get("score", landmark.get("conf", 1.0)))
+    else:
+        x, y = landmark[0], landmark[1]
+        # Если в списке/кортеже больше 2 элементов (например [x, y, conf] или [x, y, z, vis])
+        conf = landmark[-1] if len(landmark) > 2 else 1.0
 
-    if vis < 0.5:
+    # Если уверенность ниже порога (или точка None) — не отрисовываем
+    if conf is None or conf < min_conf:
         return None
 
     # Если координаты нормализованы (0.0 .. 1.0)
@@ -107,14 +117,21 @@ def _get_point_px(landmark, x_offset, area_w, area_h):
     # Если координаты уже переданы в пикселях
     return (int(x), int(y))
 
+
 def _draw_player_skeleton(img, player: PlayerInfo, color, x_offset, area_w, area_h):
     """Отрисовывает скелет игрока."""
     if player.pose is None:
-        return
+        return False
 
     landmarks = player.pose.landmark if hasattr(player.pose, "landmark") else player.pose
-    if len(landmarks) == 0:
-        return
+    if len(landmarks) <= 12:
+        return False
+
+    # Проверяем наличие обеих точек таза (индексы 11 и 12)
+    left_hip = _get_point_px(landmarks[11], x_offset, area_w, area_h)
+    right_hip = _get_point_px(landmarks[12], x_offset, area_w, area_h)
+    if left_hip is None or right_hip is None:
+        return False
 
     # Линии костей
     for start_idx, end_idx in POSE_CONNECTIONS:
@@ -124,8 +141,8 @@ def _draw_player_skeleton(img, player: PlayerInfo, color, x_offset, area_w, area
             if pt1 and pt2:
                 cv2.line(img, pt1, pt2, color, 4)
 
-    # Суставы
-    for idx in range(11, min(29, len(landmarks))):
+    # Суставы (начиная с плеч, индекс 5)
+    for idx in range(5, min(17, len(landmarks))):
         pt = _get_point_px(landmarks[idx], x_offset, area_w, area_h)
         if pt:
             cv2.circle(img, pt, 6, color, -1)
@@ -134,6 +151,7 @@ def _draw_player_skeleton(img, player: PlayerInfo, color, x_offset, area_w, area
     nose = _get_point_px(landmarks[0], x_offset, area_w, area_h)
     if nose:
         cv2.circle(img, nose, 18, color, 3)
+    return True
 
 # ---=== AI CODE END ===---
 
@@ -147,7 +165,21 @@ def menu_update():
     cv2.imshow(_WIN_TITLE, _WINDOW)
     _WINDOW.fill(255)
 
-def update(p1: PlayerInfo, p2: PlayerInfo, pose_name):
+def who_earn_score(s: str):
+    """
+    s="right"
+    s="left"
+    s=some
+    """
+    match s:
+        case "right":
+            pass
+        case "left":
+            pass
+        case _:
+            pass
+
+def update(p1: PlayerInfo, p2: PlayerInfo, pose_name, how_many_poses=2):
     h, w, c = _WINDOW.shape
     half_w = w // 2
     cv2.line(_WINDOW, (w // 2, 0), (w // 2, h), LINE_COLOR, 2)
@@ -157,24 +189,43 @@ def update(p1: PlayerInfo, p2: PlayerInfo, pose_name):
     pose_scale = target_pose_w / pose_w
     _overlay_image(_WINDOW, pose_img, w // 2, pose_h // 2 * pose_scale, pose_scale)
 
+    font = cv2.FONT_HERSHEY_SIMPLEX
+
+    if how_many_poses != 2:
+        amp_text = "AAA! Many people!"
+        (amp_size, _), _ = cv2.getTextSize(amp_text, font, 1.0, 2)
+        cv2.putText(_WINDOW, amp_text, ((w-amp_size)//2, h - 50), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 255), 2)
+
     if p1.side == p2.side:
-        cv2.putText(_WINDOW, "YOU ARE IN ONE SIDE! CANNOT CONTINUE THE GAME", (10, h - 50), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 255), 2)
+        yaios_text = "YOU ARE IN ONE SIDE!"
+        (yaios_size, _), _ = cv2.getTextSize(yaios_text, font, 1.0, 2)
+        cv2.putText(_WINDOW, yaios_text, ((w-yaios_size)//2, h - 50), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 255), 2)
     else:
         left_p = p2 if p1.side == 0 else p1
         right_p = p1 if p1.side == 0 else p2
 
-        # Отрисовка скелетов в левой и правой половинах экрана
-        _draw_player_skeleton(_WINDOW, left_p, LEFT_PLAYER_COLOR, 0, half_w, h)
-        _draw_player_skeleton(_WINDOW, right_p, RIGHT_PLAYER_COLOR, half_w, half_w, h)
+        left_success = _draw_player_skeleton(_WINDOW, left_p, LEFT_PLAYER_COLOR, 0, half_w, h)
+        right_success = _draw_player_skeleton(_WINDOW, right_p, RIGHT_PLAYER_COLOR, half_w, half_w, h)
 
-        # Вывод процента совпадения и общего счета
-        cv2.putText(_WINDOW, f"Match: {left_p.percent}%", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.9, LEFT_PLAYER_COLOR, 2)
-        cv2.putText(_WINDOW, f"Score: {left_p.result}", (20, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.9, LEFT_PLAYER_COLOR, 2)
+        if not left_success or not right_success:
+            way_text = "WHERE ARE YOU?"
+            (way_size, _), _ = cv2.getTextSize(way_text, font, 1.0, 2)
+            cv2.putText(_WINDOW, way_text, ((w-way_size)//2, h - 50), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 255), 2)
 
-        cv2.putText(_WINDOW, f"Match: {right_p.percent}%", (half_w + 20, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.9,
-                    RIGHT_PLAYER_COLOR, 2)
-        cv2.putText(_WINDOW, f"Score: {right_p.result}", (half_w + 20, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.9,
-                    RIGHT_PLAYER_COLOR, 2)
+        font_scale = 0.9
+        thickness = 2
+        offset = 20
+
+        cv2.putText(_WINDOW, f"Match: {left_p.percent}%", (offset, 40), font, font_scale, LEFT_PLAYER_COLOR, thickness)
+        cv2.putText(_WINDOW, f"Score: {left_p.result}", (offset, 80), font, font_scale, LEFT_PLAYER_COLOR, thickness)
+
+        r_match_text = f"Match: {right_p.percent}%"
+        (match_w, _), _ = cv2.getTextSize(r_match_text, font, font_scale, thickness)
+        cv2.putText(_WINDOW, r_match_text, (w - match_w - offset, 40), font, font_scale, RIGHT_PLAYER_COLOR, thickness)
+
+        r_score_text = f"Score: {right_p.result}"
+        (score_w, _), _ = cv2.getTextSize(r_score_text, font, font_scale, thickness)
+        cv2.putText(_WINDOW, r_score_text, (w - score_w - offset, 80), font, font_scale, RIGHT_PLAYER_COLOR, thickness)
 
     cv2.imshow(_WIN_TITLE, _WINDOW)
     _WINDOW.fill(255)
