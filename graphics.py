@@ -191,12 +191,12 @@ def update(p1: PlayerInfo, p2: PlayerInfo, pose_name, how_many_poses=2):
 
     font = cv2.FONT_HERSHEY_SIMPLEX
 
-    if how_many_poses != 2:
+    if how_many_poses > 2:
         amp_text = "AAA! Too many people!"
         (amp_size, _), _ = cv2.getTextSize(amp_text, font, 1.0, 2)
         cv2.putText(_WINDOW, amp_text, ((w-amp_size)//2, h - 50), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 255), 2)
 
-    if p1.side == p2.side:
+    elif p1.side == p2.side:
         yaios_text = "YOU ARE IN ONE SIDE!"
         (yaios_size, _), _ = cv2.getTextSize(yaios_text, font, 1.0, 2)
         cv2.putText(_WINDOW, yaios_text, ((w-yaios_size)//2, h - 50), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 255), 2)

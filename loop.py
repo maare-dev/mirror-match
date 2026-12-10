@@ -19,6 +19,7 @@ def loop(cap):
     frames = 0
     refresh_rate = 60
     while cap:
+        peoples = 0
         success, frame = cap.read()
         frame = cv2.flip(frame, 1)
         if not success:
@@ -32,8 +33,10 @@ def loop(cap):
             if frames % refresh_rate == 0:
                 if p1.percent >= p2.percent:
                     p1.result += 1
+                    graphics.who_earn_score('left')
                 if p1.percent <= p2.percent:
                     p2.result += 1
+                    graphics.who_earn_score('right')
                 refresh_rate -= 1
                 frames = 1
                 current_pose = random.choice(list(POSES.keys()))
@@ -43,21 +46,25 @@ def loop(cap):
             return p2.result, p1.result
         for result in result_l:
             if result.keypoints is not None and len(result.keypoints.data) > 0:
+                peoples += 1
                 p1.pose = result.keypoints.data[0].cpu().numpy()
                 p1.pose[:, 0] += half_image
                 if p1.pose.shape[0] == 17:
-                    score = how_close(p1.pose, POSES[current_pose])
-                    p1.percent = int(score * 100)
+                    score_l = how_close(p1.pose, POSES[current_pose])
         for result in result_r:
             if result.keypoints is not None and len(result.keypoints.data) > 0:
+                peoples += 1
                 p2.pose = result.keypoints.data[0].cpu().numpy()
                 if p2.pose.shape[0] == 17:
-                    score = how_close(p2.pose, POSES[current_pose])
-                    p2.percent = int(score * 100)
+                    score_r = how_close(p2.pose, POSES[current_pose])
         graphics._WINDOW = frame
-        graphics.update(p1, p2, current_pose)
+        print(peoples)
+        if peoples == 2:
+            frames += 1
+            p1.percent = int(score_l * 100)
+            p2.percent = int(score_r * 100)
+        graphics.update(p1, p2, current_pose, peoples)
         key = cv2.waitKey(1) & 0xFF
         if key == ord("q") or key == 27:
             return p2.result, p1.result
-        frames += 1
     graphics.clear()
