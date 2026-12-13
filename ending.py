@@ -12,4 +12,6 @@ def ending(r_left, r_right):
     exit_pressed = False
     while not exit_pressed:
         graphics.ending_update(r_left, r_right)
-        cv2.waitKey(1)
+        key = cv2.waitKey(1) & 0xFF
+        if key == ord("q") or key == 27:
+            exit_pressed = True
