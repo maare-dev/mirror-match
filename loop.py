@@ -10,6 +10,7 @@ from memory import PlayerInfo
 from current_camera import CURRENT_CAMERA
 import sound
 import random
+import config
 
 BACKGROUNDS = ["assets/first_bg.mp3",
                "assets/second_bg.mp3",
@@ -70,7 +71,8 @@ def loop(cap):
                 if p2.pose.shape[0] == 17:
                     score_r = how_close(p2.pose, POSES[current_pose])
         graphics._WINDOW = frame
-        print(peoples)
+        if config.DEBUG == True:
+            print(peoples)
         if peoples == 2:
             frames += 1
             p1.percent = int(score_l * 100)
