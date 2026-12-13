@@ -2,6 +2,7 @@ import cv2
 import numpy as np
 from poses import POSES
 
+# connection of YOLO/COCO pose
 _SKELETON = [
     (0, 1), (0, 2), (1, 3), (2, 4),
     (5, 6), (5, 7), (7, 9), (6, 8), (8, 10),
@@ -10,6 +11,13 @@ _SKELETON = [
 ]
 
 def draw_pose_img(name):
+    """
+    draws pose by name and returns image
+
+    args - name
+
+    returns image
+    """
     if name not in POSES:
         print("pose not found")
     else:
@@ -43,6 +51,13 @@ def draw_pose_img(name):
     return None
 
 def _draw_pose(name):
+    """
+    visualizes pose by name
+
+    args - name
+
+    returns void
+    """
     if name not in POSES:
         print("pose not found")
     else:

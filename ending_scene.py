@@ -2,11 +2,27 @@ import graphics
 import cv2
 
 _exit_pressed = False
+
 def _end_mouse_callback(event, x, y, flags, param):
+    """
+    callback function for end mouse events
+
+    this will be called when the mouse button is pressed
+
+    sets _exit_pressed to False when the left mouse button is released
+    """
     global _exit_pressed
     if event == cv2.EVENT_LBUTTONUP:
         _exit_pressed = True
+
 def run(r_left, r_right):
+    """
+    ending scene
+
+    LMB, ESC, Q to close
+
+    returns void
+    """
     global _exit_pressed
     cv2.setMouseCallback(graphics._WIN_TITLE, _end_mouse_callback)
     _exit_pressed = False

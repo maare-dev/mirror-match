@@ -12,15 +12,30 @@ import sounds
 import random
 import config
 
+# list of background musics
 _BACKGROUNDS = ["assets/first_bg.mp3",
                "assets/second_bg.mp3",
                "assets/third_bg.mp3", ]
 
 def _r(*args):
+    """
+    private function for correct returning result
+
+    pauses background music
+
+    returns what was given
+    """
     sounds.pause()
     return args
 
 def run(cap):
+    """
+    game scene
+
+    args - current video capture
+
+    returns game scores
+    """
     p1 = PlayerInfo()
     p2 = PlayerInfo()
     p2.side = 1

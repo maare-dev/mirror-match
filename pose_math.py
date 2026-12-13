@@ -2,6 +2,13 @@ import numpy as np
 
 
 def how_close(pose1, pose2):
+    """
+    function to count how close the two poses
+
+    args - 2 poses in YOLO/COCO format
+
+    returns float value in range [0, 1]
+    """
     good = []
     for i in range(17):
         if pose1[i][2] >= 0.5 and pose2[i][2] >= 0.5:

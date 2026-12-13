@@ -12,10 +12,26 @@ import cv2
 from current_camera import CURRENT_CAMERA
 
 def _exit_correctly(cap):
+    """
+    function for exit the program
+
+    clears memory
+
+    args - current video capture
+
+    returns void
+    """
     cap.release()
     graphics.clear()
 
 def _get_video_capture():
+    """
+    function for get video capture
+
+    opens video capture with special driver depending on the platform
+
+    returns video capture
+    """
     cap = None
     match platform.system():
         case "Windows": cap = cv2.VideoCapture(CURRENT_CAMERA, cv2.CAP_DSHOW)
@@ -24,6 +40,15 @@ def _get_video_capture():
     return cap
 
 def main():
+    """
+    main function, program entry point
+
+    controls the game scenes and runs them
+
+    returns correctly
+
+    no arguments
+    """
     cap = _get_video_capture()
     _, _ = cap.read()
     x = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))

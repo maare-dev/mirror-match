@@ -1,10 +1,16 @@
+import sys
 from pathlib import Path
+
+# this is to get access to parent directory files
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 import cv2
 import numpy as np
 from ultralytics import YOLO
-from ..pose_math import how_close
-from ..current_camera import CURRENT_CAMERA
+from pose_math import how_close
+from current_camera import CURRENT_CAMERA
 
+# this is pose for testing pose_math.py
 _SOLDIER_POSE = np.array(
     [
         [0.0, -3.5, 1.0],
@@ -28,9 +34,13 @@ _SOLDIER_POSE = np.array(
     dtype=np.float32,
 )
 
-
 def main():
-    model_path = Path(__file__).parent / "yolo26s-pose.pt"
+    """
+    main scene for test_pose_math.py
+
+    visualizing pose and counts percent
+    """
+    model_path = Path(__file__).parent / ".." / "yolo26s-pose.pt"
     model = YOLO(model_path)
 
     cap = cv2.VideoCapture(CURRENT_CAMERA)
@@ -69,7 +79,6 @@ def main():
 
     cap.release()
     cv2.destroyAllWindows()
-
 
 if __name__ == "__main__":
     main()

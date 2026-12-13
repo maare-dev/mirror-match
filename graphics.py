@@ -4,14 +4,15 @@ from memory import *
 from view_pose import draw_pose_img
 import texts
 
-_WINDOW = None
-_WIN_TITLE = ""
-DEFAULT_TITLE = "Mirror Match"
-_LEFT_PLAYER_COLOR = (255, 0, 0)
-_RIGHT_PLAYER_COLOR = (0, 0, 255)
-_LINE_COLOR = (0, 0, 0)
-_MIN_CONFIDENCE = 0.5
+_WINDOW = None # current window frame
+_WIN_TITLE = "" # title of current window, do not change
+DEFAULT_TITLE = "Mirror Match" # default window title, use if you are normal
+_LEFT_PLAYER_COLOR = (255, 0, 0) # color of left player
+_RIGHT_PLAYER_COLOR = (0, 0, 255) # color of right player
+_LINE_COLOR = (0, 0, 0) # color of lines in all scenes
+_MIN_CONFIDENCE = 0.5 # confidence for drawing player pose
 
+# connections of keypoints in players pose
 _POSE_CONNECTIONS = [
     (5, 6), (5, 11), (6, 12), (11, 12),
     (5, 7), (7, 9),
@@ -21,6 +22,15 @@ _POSE_CONNECTIONS = [
 ]
 
 def init(title, width, height):
+    """
+    inits window
+
+    args - title, width, height
+
+    sets global variables of window
+
+    returns void
+    """
     global _WINDOW, _WIN_TITLE
     _WIN_TITLE = title
     _WINDOW = np.zeros((height, width, 3), np.uint8)
@@ -166,9 +176,13 @@ def menu_draw():
 
 def who_earn_score(s: str):
     """
-    s="right"
-    s="left"
-    s=some
+    function which must be called when one of players earn some score
+
+    makes effect of earning score
+
+    args - player, who earns score
+
+    set "s" (first argument) to "left" or "right"
     """
     match s:
         case "right":
@@ -179,6 +193,13 @@ def who_earn_score(s: str):
             pass
 
 def game_draw(p1: PlayerInfo, p2: PlayerInfo, pose_name, how_many_poses=2):
+    """
+    draws game scene
+
+    you may set _WINDOW data directly so this function will just draw overlay
+
+    returns void
+    """
     h, w, c = _WINDOW.shape
     half_w = w // 2
     cv2.line(_WINDOW, (w // 2, 0), (w // 2, h), _LINE_COLOR, 2)
@@ -230,4 +251,9 @@ def game_draw(p1: PlayerInfo, p2: PlayerInfo, pose_name, how_many_poses=2):
     _WINDOW.fill(255)
 
 def clear():
+    """
+    destroys all windows
+
+    returns void
+    """
     cv2.destroyAllWindows()
