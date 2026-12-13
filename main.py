@@ -24,7 +24,7 @@ def _exit_correctly(cap: cv2.VideoCapture) -> None:
     cap.release()
     graphics.clear()
 
-def _get_video_capture() -> cv2.VideoCapture:
+def _get_video_capture(camera: int = CURRENT_CAMERA) -> cv2.VideoCapture:
     """
     function for get video capture
 
@@ -34,12 +34,12 @@ def _get_video_capture() -> cv2.VideoCapture:
     """
     cap = None
     match platform.system():
-        case "Windows": cap = cv2.VideoCapture(CURRENT_CAMERA, cv2.CAP_DSHOW)
-        case "Linux": cap = cv2.VideoCapture(CURRENT_CAMERA, cv2.CAP_V4L2)
-        case _: cap = cv2.VideoCapture(CURRENT_CAMERA)
+        case "Windows": cap = cv2.VideoCapture(camera, cv2.CAP_DSHOW)
+        case "Linux": cap = cv2.VideoCapture(camera, cv2.CAP_V4L2)
+        case _: cap = cv2.VideoCapture(camera)
     return cap
 
-def main():
+def main(camera: int = CURRENT_CAMERA):
     """
     main function, program entry point
 
@@ -49,8 +49,13 @@ def main():
 
     no arguments
     """
-    cap = _get_video_capture()
-    _, _ = cap.read()
+    cap = _get_video_capture(camera)
+    if not cap.isOpened():
+        raise RuntimeError(f"Could not open camera {camera}")
+    success, _ = cap.read()
+    if not success:
+        cap.release()
+        raise RuntimeError(f"Could not read a frame from camera {camera}")
     x = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     y = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
 

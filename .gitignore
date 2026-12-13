@@ -1,4 +1,6 @@
 .venv/
+.build-venv/
 .idea/
 __pycache__/
-/current_camera.py
+/build/
+/dist/

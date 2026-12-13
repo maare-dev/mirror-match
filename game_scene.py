@@ -13,9 +13,9 @@ from ultralytics import YOLO
 
 # list of background musics
 _BACKGROUNDS = [
-    "assets/first_bg.mp3",
-    "assets/second_bg.mp3",
-    "assets/third_bg.mp3",
+    str(Path(__file__).parent / "assets" / "first_bg.mp3"),
+    str(Path(__file__).parent / "assets" / "second_bg.mp3"),
+    str(Path(__file__).parent / "assets" / "third_bg.mp3"),
 ]
 
 
@@ -46,6 +46,7 @@ def run(cap: cv2.VideoCapture) -> tuple[int, int]:
 
     model_path = Path(__file__).parent / "yolo26s-pose.pt"
     model = YOLO(model_path)
+    model.to("cpu")
 
     current_pose = random.choice(list(POSES.keys()))
     frames = 0
