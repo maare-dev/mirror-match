@@ -75,18 +75,20 @@ def run(cap: cv2.VideoCapture) -> None:
         else:
             return _r(p2.result, p1.result)
         for result in result_l:
-            if result.keypoints is not None and len(result.keypoints.data) > 12:
-                peoples += 1
+            if result.keypoints is not None and len(result.keypoints.data) > 0:
                 p1.pose = result.keypoints.data[0].cpu().numpy()
-                p1.pose[:, 0] += half_image
-                if p1.pose.shape[0] == 17:
-                    score_l = how_close(p1.pose, POSES[current_pose])
+                if p1.pose is not None and len(p1.pose.landmark if hasattr(p1.pose, "landmark") else p1.pose) > 12:
+                    peoples += 1
+                    p1.pose[:, 0] += half_image
+                    if p1.pose.shape[0] == 17:
+                        score_l = how_close(p1.pose, POSES[current_pose])
         for result in result_r:
-            if result.keypoints is not None and len(result.keypoints.data) > 12:
-                peoples += 1
+            if result.keypoints is not None and len(result.keypoints.data) > 0:
                 p2.pose = result.keypoints.data[0].cpu().numpy()
-                if p2.pose.shape[0] == 17:
-                    score_r = how_close(p2.pose, POSES[current_pose])
+                if p2.pose is not None and len(p2.pose.landmark if hasattr(p2.pose, "landmark") else p2.pose) > 12:
+                    peoples += 1
+                    if p2.pose.shape[0] == 17:
+                        score_r = how_close(p2.pose, POSES[current_pose])
         graphics._WINDOW = frame
         if config.DEBUG == True:
             print(peoples)
