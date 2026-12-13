@@ -11,7 +11,7 @@ import graphics
 import cv2
 from current_camera import CURRENT_CAMERA
 
-def _exit_correctly(cap):
+def _exit_correctly(cap: cv2.VideoCapture) -> None:
     """
     function for exit the program
 
@@ -24,7 +24,7 @@ def _exit_correctly(cap):
     cap.release()
     graphics.clear()
 
-def _get_video_capture():
+def _get_video_capture() -> cv2.VideoCapture:
     """
     function for get video capture
 

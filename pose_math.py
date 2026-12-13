@@ -1,7 +1,7 @@
 import numpy as np
 
 
-def how_close(pose1, pose2):
+def how_close(pose1: np.ndarray, pose2: np.ndarray) -> float:
     """
     function to count how close the two poses
 

@@ -1,3 +1,5 @@
+from typing import Any
+
 from poses import POSES
 from pathlib import Path
 import cv2
@@ -17,7 +19,7 @@ _BACKGROUNDS = ["assets/first_bg.mp3",
                "assets/second_bg.mp3",
                "assets/third_bg.mp3", ]
 
-def _r(*args):
+def _r(*args) -> tuple[Any, ...]:
     """
     private function for correct returning result
 
@@ -28,7 +30,7 @@ def _r(*args):
     sounds.pause()
     return args
 
-def run(cap):
+def run(cap: cv2.VideoCapture) -> None:
     """
     game scene
 

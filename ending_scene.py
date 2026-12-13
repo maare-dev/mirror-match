@@ -3,7 +3,7 @@ import cv2
 
 _exit_pressed = False
 
-def _end_mouse_callback(event, x, y, flags, param):
+def _end_mouse_callback(event, x, y, flags, param) -> None:
     """
     callback function for end mouse events
 
@@ -15,7 +15,7 @@ def _end_mouse_callback(event, x, y, flags, param):
     if event == cv2.EVENT_LBUTTONUP:
         _exit_pressed = True
 
-def run(r_left, r_right):
+def run(r_left: int, r_right: int) -> None:
     """
     ending scene
 

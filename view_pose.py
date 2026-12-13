@@ -10,7 +10,7 @@ _SKELETON = [
     (11, 13), (13, 15), (12, 14), (14, 16),
 ]
 
-def draw_pose_img(name):
+def draw_pose_img(name: str) -> np.ndarray:
     """
     draws pose by name and returns image
 
@@ -50,7 +50,7 @@ def draw_pose_img(name):
         return img
     return None
 
-def _draw_pose(name):
+def _draw_pose(name: str) -> None:
     """
     visualizes pose by name
 

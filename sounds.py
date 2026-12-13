@@ -4,7 +4,7 @@ if config.DEBUG == False:
     os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "1"
 import pygame
 
-def init():
+def init() -> None:
     """
     initializes sound
 
@@ -14,7 +14,7 @@ def init():
     """
     pygame.mixer.init()
 
-def set_background_music(path, volume = 0.3):
+def set_background_music(path: str, volume: float = 0.3) -> None:
     """
     set background music
 
@@ -26,19 +26,19 @@ def set_background_music(path, volume = 0.3):
     pygame.mixer.music.set_volume(volume)
     pygame.mixer.music.play(loops=-1)
 
-def pause():
+def pause() -> None:
     """
     pauses background music
     """
     pygame.mixer.music.pause()
 
-def unpause():
+def unpause() -> None:
     """
     unpauses background music
     """
     pygame.mixer.music.unpause()
 
-def load_sound(path, volume = 0.3):
+def load_sound(path: str, volume: float = 0.3) -> pygame.mixer.Sound:
     """
     load sound from path
 
@@ -50,7 +50,7 @@ def load_sound(path, volume = 0.3):
     sound.set_volume(volume)
     return sound
 
-def play_sound(sound):
+def play_sound(sound: pygame.mixer.Sound) -> None:
     """
     plays sound
 

@@ -21,7 +21,7 @@ _POSE_CONNECTIONS = [
     (12, 14), (14, 16),
 ]
 
-def init(title, width, height):
+def init(title: str, width: int, height: int) -> None:
     """
     inits window
 
@@ -38,7 +38,13 @@ def init(title, width, height):
 
 # ---=== AI CODE START ===---
 
-def _overlay_image(bg, fg, center_x, center_y, scale=1.0, angle=0):
+def _overlay_image(
+        bg: np.ndarray,
+        fg: np.ndarray,
+        center_x: int,
+        center_y: int,
+        scale: float=1.0,
+        angle: float=0) -> np.ndarray:
     """
     bg: фоновое изображение (BGR)
     fg: вставляемое изображение (BGR или BGRA с прозрачностью)
@@ -101,7 +107,13 @@ def _overlay_image(bg, fg, center_x, center_y, scale=1.0, angle=0):
 
     return bg
 
-def _get_point_px(landmark, x_offset, area_w, area_h, min_conf=_MIN_CONFIDENCE):
+def _get_point_px(
+        landmark,
+        x_offset:
+        float,
+        area_w: float,
+        area_h: float,
+        min_conf: float=_MIN_CONFIDENCE) -> tuple[int, int]:
     """Переводит ключевую точку в пиксели экрана, отсеивая точки с низкой уверенностью."""
     if hasattr(landmark, "x"):
         x, y = landmark.x, landmark.y
@@ -127,7 +139,13 @@ def _get_point_px(landmark, x_offset, area_w, area_h, min_conf=_MIN_CONFIDENCE):
     return (int(x), int(y))
 
 
-def _draw_player_skeleton(img, player: PlayerInfo, color, x_offset, area_w, area_h):
+def _draw_player_skeleton(
+        img: np.ndarray,
+        player: PlayerInfo,
+        color,
+        x_offset: float,
+        area_w: float,
+        area_h: float) -> bool:
     """Отрисовывает скелет игрока."""
     if player.pose is None:
         return False
@@ -164,12 +182,18 @@ def _draw_player_skeleton(img, player: PlayerInfo, color, x_offset, area_w, area
 
 # ---=== AI CODE END ===---
 
-def ending_draw(r_left, r_right):
-    cv2.putText(_WINDOW, texts.ENDING_TEXT(r_left, r_right), (0, 20), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 0), 2)
+def ending_draw(result_left: int, result_right: int) -> None:
+    """
+    draws ending scene
+    """
+    cv2.putText(_WINDOW, texts.ENDING_TEXT(result_left, result_right), (0, 20), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 0), 2)
     cv2.imshow(_WIN_TITLE, _WINDOW)
     _WINDOW.fill(255)
 
-def menu_draw():
+def menu_draw() -> None:
+    """
+    draws menu scene
+    """
     cv2.putText(_WINDOW, texts.TUTORIAL_TEXT, (0, 20), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 0), 2)
     cv2.imshow(_WIN_TITLE, _WINDOW)
     _WINDOW.fill(255)
@@ -192,7 +216,7 @@ def who_earn_score(s: str):
         case _:
             pass
 
-def game_draw(p1: PlayerInfo, p2: PlayerInfo, pose_name, how_many_poses=2):
+def game_draw(p1: PlayerInfo, p2: PlayerInfo, pose_name: str, how_many_poses: int=2) -> None:
     """
     draws game scene
 
@@ -250,7 +274,7 @@ def game_draw(p1: PlayerInfo, p2: PlayerInfo, pose_name, how_many_poses=2):
     cv2.imshow(_WIN_TITLE, _WINDOW)
     _WINDOW.fill(255)
 
-def clear():
+def clear() -> None:
     """
     destroys all windows
 

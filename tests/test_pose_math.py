@@ -34,7 +34,7 @@ _SOLDIER_POSE = np.array(
     dtype=np.float32,
 )
 
-def main():
+def _main():
     """
     main scene for test_pose_math.py
 
@@ -81,4 +81,4 @@ def main():
     cv2.destroyAllWindows()
 
 if __name__ == "__main__":
-    main()
+    _main()

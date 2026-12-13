@@ -14,7 +14,7 @@ also fine). ESC or Q while playing to close
 
 Click anywhere to start playing."""
 
-def ENDING_TEXT(result_left, result_right):
+def ENDING_TEXT(result_left: int, result_right: int) -> str:
     """
     generates text for ending scene
 
