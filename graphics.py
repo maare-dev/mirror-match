@@ -1,19 +1,18 @@
 import cv2
 import numpy as np
-
 from memory import *
 from view_pose import draw_pose_img
 import texts
 
 _WINDOW = None
 _WIN_TITLE = ""
-TITLE = "Mirror Match"
-LEFT_PLAYER_COLOR = (255, 0, 0)
-RIGHT_PLAYER_COLOR = (0, 0, 255)
-LINE_COLOR = (0, 0, 0)
-MIN_CONFIDENCE = 0.5
+DEFAULT_TITLE = "Mirror Match"
+_LEFT_PLAYER_COLOR = (255, 0, 0)
+_RIGHT_PLAYER_COLOR = (0, 0, 255)
+_LINE_COLOR = (0, 0, 0)
+_MIN_CONFIDENCE = 0.5
 
-POSE_CONNECTIONS = [
+_POSE_CONNECTIONS = [
     (5, 6), (5, 11), (6, 12), (11, 12),
     (5, 7), (7, 9),
     (6, 8), (8, 10),
@@ -92,7 +91,7 @@ def _overlay_image(bg, fg, center_x, center_y, scale=1.0, angle=0):
 
     return bg
 
-def _get_point_px(landmark, x_offset, area_w, area_h, min_conf=MIN_CONFIDENCE):
+def _get_point_px(landmark, x_offset, area_w, area_h, min_conf=_MIN_CONFIDENCE):
     """Переводит ключевую точку в пиксели экрана, отсеивая точки с низкой уверенностью."""
     if hasattr(landmark, "x"):
         x, y = landmark.x, landmark.y
@@ -134,7 +133,7 @@ def _draw_player_skeleton(img, player: PlayerInfo, color, x_offset, area_w, area
         return False
 
     # Линии костей
-    for start_idx, end_idx in POSE_CONNECTIONS:
+    for start_idx, end_idx in _POSE_CONNECTIONS:
         if start_idx < len(landmarks) and end_idx < len(landmarks):
             pt1 = _get_point_px(landmarks[start_idx], x_offset, area_w, area_h)
             pt2 = _get_point_px(landmarks[end_idx], x_offset, area_w, area_h)
@@ -182,7 +181,7 @@ def who_earn_score(s: str):
 def game_draw(p1: PlayerInfo, p2: PlayerInfo, pose_name, how_many_poses=2):
     h, w, c = _WINDOW.shape
     half_w = w // 2
-    cv2.line(_WINDOW, (w // 2, 0), (w // 2, h), LINE_COLOR, 2)
+    cv2.line(_WINDOW, (w // 2, 0), (w // 2, h), _LINE_COLOR, 2)
     pose_img = draw_pose_img(pose_name)
     pose_h, pose_w, pose_c = pose_img.shape
     target_pose_w = w//4
@@ -204,8 +203,8 @@ def game_draw(p1: PlayerInfo, p2: PlayerInfo, pose_name, how_many_poses=2):
         left_p = p2 if p1.side == 0 else p1
         right_p = p1 if p1.side == 0 else p2
 
-        left_success = _draw_player_skeleton(_WINDOW, left_p, LEFT_PLAYER_COLOR, 0, half_w, h)
-        right_success = _draw_player_skeleton(_WINDOW, right_p, RIGHT_PLAYER_COLOR, half_w, half_w, h)
+        left_success = _draw_player_skeleton(_WINDOW, left_p, _LEFT_PLAYER_COLOR, 0, half_w, h)
+        right_success = _draw_player_skeleton(_WINDOW, right_p, _RIGHT_PLAYER_COLOR, half_w, half_w, h)
 
         if not left_success or not right_success:
             way_text = "WHERE ARE YOU?"
@@ -216,16 +215,16 @@ def game_draw(p1: PlayerInfo, p2: PlayerInfo, pose_name, how_many_poses=2):
         thickness = 2
         offset = 20
 
-        cv2.putText(_WINDOW, f"Match: {left_p.percent}%", (offset, 40), font, font_scale, LEFT_PLAYER_COLOR, thickness)
-        cv2.putText(_WINDOW, f"Score: {left_p.result}", (offset, 80), font, font_scale, LEFT_PLAYER_COLOR, thickness)
+        cv2.putText(_WINDOW, f"Match: {left_p.percent}%", (offset, 40), font, font_scale, _LEFT_PLAYER_COLOR, thickness)
+        cv2.putText(_WINDOW, f"Score: {left_p.result}", (offset, 80), font, font_scale, _LEFT_PLAYER_COLOR, thickness)
 
         r_match_text = f"Match: {right_p.percent}%"
         (match_w, _), _ = cv2.getTextSize(r_match_text, font, font_scale, thickness)
-        cv2.putText(_WINDOW, r_match_text, (w - match_w - offset, 40), font, font_scale, RIGHT_PLAYER_COLOR, thickness)
+        cv2.putText(_WINDOW, r_match_text, (w - match_w - offset, 40), font, font_scale, _RIGHT_PLAYER_COLOR, thickness)
 
         r_score_text = f"Score: {right_p.result}"
         (score_w, _), _ = cv2.getTextSize(r_score_text, font, font_scale, thickness)
-        cv2.putText(_WINDOW, r_score_text, (w - score_w - offset, 80), font, font_scale, RIGHT_PLAYER_COLOR, thickness)
+        cv2.putText(_WINDOW, r_score_text, (w - score_w - offset, 80), font, font_scale, _RIGHT_PLAYER_COLOR, thickness)
 
     cv2.imshow(_WIN_TITLE, _WINDOW)
     _WINDOW.fill(255)

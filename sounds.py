@@ -1,5 +1,7 @@
 import os
-os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "1"
+import config
+if config.DEBUG == False:
+    os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "1"
 import pygame
 
 def init(): pygame.mixer.init()

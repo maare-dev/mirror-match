@@ -12,15 +12,15 @@ import sounds
 import random
 import config
 
-BACKGROUNDS = ["assets/first_bg.mp3",
+_BACKGROUNDS = ["assets/first_bg.mp3",
                "assets/second_bg.mp3",
-               "assets/third_bg.mp3",]
+               "assets/third_bg.mp3", ]
 
 def _r(*args):
     sounds.pause()
     return args
 
-def loop(cap):
+def run(cap):
     p1 = PlayerInfo()
     p2 = PlayerInfo()
     p2.side = 1
@@ -30,7 +30,7 @@ def loop(cap):
     frames = 0
     refresh_rate = 60
     sounds.init()
-    sounds.set_background_music(random.choice(BACKGROUNDS))
+    sounds.set_background_music(random.choice(_BACKGROUNDS))
     while cap:
         peoples = 0
         success, frame = cap.read()

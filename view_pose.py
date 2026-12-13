@@ -2,6 +2,12 @@ import cv2
 import numpy as np
 from poses import POSES
 
+_SKELETON = [
+    (0, 1), (0, 2), (1, 3), (2, 4),
+    (5, 6), (5, 7), (7, 9), (6, 8), (8, 10),
+    (5, 11), (6, 12), (11, 12),
+    (11, 13), (13, 15), (12, 14), (14, 16),
+]
 
 def draw_pose_img(name):
     if name not in POSES:
@@ -19,7 +25,7 @@ def draw_pose_img(name):
             py = int(y * scale + offset_y)
             points.append((px, py, conf))
 
-        for idx1, idx2 in SKELETON:
+        for idx1, idx2 in _SKELETON:
             x1, y1, c1 = points[idx1]
             x2, y2, c2 = points[idx2]
             if c1 >= 0.5 and c2 >= 0.5:
@@ -36,8 +42,7 @@ def draw_pose_img(name):
         return img
     return None
 
-
-def draw_pose(name):
+def _draw_pose(name):
     if name not in POSES:
         print("pose not found")
     else:
@@ -51,17 +56,10 @@ def draw_pose(name):
         cv2.waitKey(0)
         cv2.destroyAllWindows()
 
-SKELETON = [
-    (0, 1), (0, 2), (1, 3), (2, 4),
-    (5, 6), (5, 7), (7, 9), (6, 8), (8, 10),
-    (5, 11), (6, 12), (11, 12),
-    (11, 13), (13, 15), (12, 14), (14, 16),
-]
-
 if __name__ == "__main__":
     print("available poses:", ", ".join(POSES.keys()))
     names = list(input("pose name: ").split())
     if names == ['all']:
         names = POSES
     for name in names:
-        draw_pose(name)
+        _draw_pose(name)

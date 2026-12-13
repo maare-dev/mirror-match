@@ -1,17 +1,17 @@
 import graphics
 import cv2
 
+_exit_pressed = False
 def _end_mouse_callback(event, x, y, flags, param):
-    global exit_pressed
+    global _exit_pressed
     if event == cv2.EVENT_LBUTTONUP:
-        exit_pressed = True
-exit_pressed = False
-def ending(r_left, r_right):
-    global exit_pressed
+        _exit_pressed = True
+def run(r_left, r_right):
+    global _exit_pressed
     cv2.setMouseCallback(graphics._WIN_TITLE, _end_mouse_callback)
-    exit_pressed = False
-    while not exit_pressed:
+    _exit_pressed = False
+    while not _exit_pressed:
         graphics.ending_draw(r_left, r_right)
         key = cv2.waitKey(1) & 0xFF
         if key == ord("q") or key == 27:
-            exit_pressed = True
+            _exit_pressed = True

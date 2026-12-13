@@ -1,11 +1,11 @@
 from pathlib import Path
 import cv2
 import numpy as np
-from pose_math import how_close
 from ultralytics import YOLO
+from ..pose_math import how_close
 from ..current_camera import CURRENT_CAMERA
 
-SOLDIER = np.array(
+_SOLDIER_POSE = np.array(
     [
         [0.0, -3.5, 1.0],
         [-0.2, -3.7, 1.0],
@@ -49,7 +49,7 @@ def main():
             if result.keypoints is not None and len(result.keypoints.data) > 0:
                 kpts = result.keypoints.data[0].cpu().numpy()
                 if kpts.shape[0] == 17:
-                    score = how_close(kpts, SOLDIER)
+                    score = how_close(kpts, _SOLDIER_POSE)
                     percent = int(score * 100)
 
             cv2.putText(
