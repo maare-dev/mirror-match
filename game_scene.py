@@ -8,7 +8,7 @@ from ultralytics import YOLO
 import random
 from memory import PlayerInfo
 from current_camera import CURRENT_CAMERA
-import sound
+import sounds
 import random
 import config
 
@@ -17,7 +17,7 @@ BACKGROUNDS = ["assets/first_bg.mp3",
                "assets/third_bg.mp3",]
 
 def _r(*args):
-    sound.pause()
+    sounds.pause()
     return args
 
 def loop(cap):
@@ -29,8 +29,8 @@ def loop(cap):
     current_pose = random.choice(list(POSES.keys()))
     frames = 0
     refresh_rate = 60
-    sound.init()
-    sound.set_background_music(random.choice(BACKGROUNDS))
+    sounds.init()
+    sounds.set_background_music(random.choice(BACKGROUNDS))
     while cap:
         peoples = 0
         success, frame = cap.read()
@@ -77,7 +77,7 @@ def loop(cap):
             frames += 1
             p1.percent = int(score_l * 100)
             p2.percent = int(score_r * 100)
-        graphics.update(p1, p2, current_pose, peoples)
+        graphics.game_draw(p1, p2, current_pose, peoples)
         key = cv2.waitKey(1) & 0xFF
         if key == ord("q") or key == 27:
             return _r(p2.result, p1.result)

@@ -4,10 +4,10 @@ import config
 if config.DEBUG == False and platform.system() == "Linux":
     os.environ["XDG_SESSION_TYPE"] = "x11"
     os.environ["QT_QPA_PLATFORM"] = "xcb"
-from menu import *
-from loop import *
+from menu_scene import *
+from game_scene import *
 import graphics
-from ending import *
+from ending_scene import *
 from current_camera import CURRENT_CAMERA
 
 def exit_correctly(cap):

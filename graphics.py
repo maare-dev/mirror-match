@@ -3,7 +3,7 @@ import numpy as np
 
 from memory import *
 from view_pose import draw_pose_img
-import big_texts
+import texts
 
 _WINDOW = None
 _WIN_TITLE = ""
@@ -155,13 +155,13 @@ def _draw_player_skeleton(img, player: PlayerInfo, color, x_offset, area_w, area
 
 # ---=== AI CODE END ===---
 
-def ending_update(r_left, r_right):
-    cv2.putText(_WINDOW, big_texts.ENDING_TEXT(r_left, r_right), (0, 20), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 0), 2)
+def ending_draw(r_left, r_right):
+    cv2.putText(_WINDOW, texts.ENDING_TEXT(r_left, r_right), (0, 20), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 0), 2)
     cv2.imshow(_WIN_TITLE, _WINDOW)
     _WINDOW.fill(255)
 
-def menu_update():
-    cv2.putText(_WINDOW, big_texts.TUTORIAL_TEXT, (0, 20), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 0), 2)
+def menu_draw():
+    cv2.putText(_WINDOW, texts.TUTORIAL_TEXT, (0, 20), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 0), 2)
     cv2.imshow(_WIN_TITLE, _WINDOW)
     _WINDOW.fill(255)
 
@@ -179,7 +179,7 @@ def who_earn_score(s: str):
         case _:
             pass
 
-def update(p1: PlayerInfo, p2: PlayerInfo, pose_name, how_many_poses=2):
+def game_draw(p1: PlayerInfo, p2: PlayerInfo, pose_name, how_many_poses=2):
     h, w, c = _WINDOW.shape
     half_w = w // 2
     cv2.line(_WINDOW, (w // 2, 0), (w // 2, h), LINE_COLOR, 2)

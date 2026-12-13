@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 from pose_math import how_close
 from ultralytics import YOLO
-from current_camera import CURRENT_CAMERA
+from ..current_camera import CURRENT_CAMERA
 
 SOLDIER = np.array(
     [

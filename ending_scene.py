@@ -11,7 +11,7 @@ def ending(r_left, r_right):
     cv2.setMouseCallback(graphics._WIN_TITLE, _end_mouse_callback)
     exit_pressed = False
     while not exit_pressed:
-        graphics.ending_update(r_left, r_right)
+        graphics.ending_draw(r_left, r_right)
         key = cv2.waitKey(1) & 0xFF
         if key == ord("q") or key == 27:
             exit_pressed = True
