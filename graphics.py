@@ -3,14 +3,22 @@ import numpy as np
 from memory import *
 from view_pose import draw_pose_img
 import texts
+import time
 
 _WINDOW = None # current window frame
 _WIN_TITLE = "" # title of current window, do not change
 DEFAULT_TITLE = "Mirror Match" # default window title, use if you are normal
-_LEFT_PLAYER_COLOR = (255, 0, 0) # color of left player
-_RIGHT_PLAYER_COLOR = (0, 0, 255) # color of right player
+_NORMAL_LEFT_PLAYER_COLOR = (255, 0, 0) # normal color of left player
+_NORMAL_RIGHT_PLAYER_COLOR = (0, 0, 255) # normal color of right player
+_WIN_PLAYER_COLOR = (0, 255, 0) # color of left player when earns score
+_LEFT_PLAYER_COLOR = _NORMAL_LEFT_PLAYER_COLOR # color of left player
+_RIGHT_PLAYER_COLOR = _NORMAL_RIGHT_PLAYER_COLOR # color of right player
 _LINE_COLOR = (0, 0, 0) # color of lines in all scenes
 _MIN_CONFIDENCE = 0.5 # confidence for drawing player pose
+_WIN_EFFECT_TIME = 1
+
+_previous_time = 0
+_time_left_of_win_effect = 0
 
 # connections of keypoints in players pose
 _POSE_CONNECTIONS = [
@@ -113,7 +121,7 @@ def _get_point_px(
         float,
         area_w: float,
         area_h: float,
-        min_conf: float=_MIN_CONFIDENCE) -> tuple[int, int]:
+        min_conf: float=_MIN_CONFIDENCE) -> tuple[int, int] | None:
     """Переводит ключевую точку в пиксели экрана, отсеивая точки с низкой уверенностью."""
     if hasattr(landmark, "x"):
         x, y = landmark.x, landmark.y
@@ -210,9 +218,13 @@ def who_earn_score(s: str):
     """
     match s:
         case "right":
-            pass
+            _RIGHT_PLAYER_COLOR = _WIN_PLAYER_COLOR
+            _time_left_of_win_effect = _WIN_EFFECT_TIME
+            _previous_time = time.time()
         case "left":
-            pass
+            _LEFT_PLAYER_COLOR = _WIN_PLAYER_COLOR
+            _time_left_of_win_effect = _WIN_EFFECT_TIME
+            _previous_time = time.time()
         case _:
             pass
 
@@ -224,6 +236,18 @@ def game_draw(p1: PlayerInfo, p2: PlayerInfo, pose_name: str, how_many_poses: in
 
     returns void
     """
+    global _LEFT_PLAYER_COLOR, _RIGHT_PLAYER_COLOR, _time_left_of_win_effect, _previous_time
+
+    current_time = time.time()
+    if _time_left_of_win_effect > 0:
+        dt = current_time - _previous_time
+        _time_left_of_win_effect -= dt
+        if _time_left_of_win_effect <= 0:
+            _time_left_of_win_effect = 0
+            _LEFT_PLAYER_COLOR = _NORMAL_LEFT_PLAYER_COLOR
+            _RIGHT_PLAYER_COLOR = _NORMAL_RIGHT_PLAYER_COLOR
+    _previous_time = current_time
+
     h, w, c = _WINDOW.shape
     half_w = w // 2
     cv2.line(_WINDOW, (w // 2, 0), (w // 2, h), _LINE_COLOR, 2)
