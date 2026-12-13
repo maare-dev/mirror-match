@@ -216,6 +216,7 @@ def who_earn_score(s: str):
 
     set "s" (first argument) to "left" or "right"
     """
+    global _LEFT_PLAYER_COLOR, _RIGHT_PLAYER_COLOR, _time_left_of_win_effect, _previous_time
     match s:
         case "right":
             _RIGHT_PLAYER_COLOR = _WIN_PLAYER_COLOR

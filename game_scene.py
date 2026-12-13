@@ -63,10 +63,10 @@ def run(cap: cv2.VideoCapture) -> None:
             if frames % refresh_rate == 0:
                 if p1.percent >= p2.percent:
                     p1.result += 1
-                    graphics.who_earn_score('left')
+                    graphics.who_earn_score('right')
                 if p1.percent <= p2.percent:
                     p2.result += 1
-                    graphics.who_earn_score('right')
+                    graphics.who_earn_score('left')
                 refresh_rate -= 1
                 frames = 1
                 current_pose = random.choice(list(POSES.keys()))
