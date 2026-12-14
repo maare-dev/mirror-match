@@ -1,3 +1,4 @@
+import argparse
 import os
 import platform
 import config
@@ -39,7 +40,7 @@ def _get_video_capture(camera: int = CURRENT_CAMERA) -> cv2.VideoCapture:
         case _: cap = cv2.VideoCapture(camera)
     return cap
 
-def main(camera: int = CURRENT_CAMERA):
+def main(camera: int = CURRENT_CAMERA, device: str = "cpu"):
     """
     main function, program entry point
 
@@ -47,7 +48,8 @@ def main(camera: int = CURRENT_CAMERA):
 
     returns correctly
 
-    no arguments
+    camera - camera index
+    device - inference device: cpu, cuda:0, or auto
     """
     cap = _get_video_capture(camera)
     if not cap.isOpened():
@@ -62,10 +64,14 @@ def main(camera: int = CURRENT_CAMERA):
     graphics.init(graphics.DEFAULT_TITLE, x, y)
 
     menu_scene.run()
-    result_left, result_right = game_scene.run(cap)
+    result_left, result_right = game_scene.run(cap, device=device)
     ending_scene.run(result_left, result_right)
 
     _exit_correctly(cap)
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Mirror Match")
+    parser.add_argument("--camera", type=int, default=CURRENT_CAMERA)
+    parser.add_argument("--device", default="cpu", help="cpu, cuda:0, or auto")
+    args = parser.parse_args()
+    main(camera=args.camera, device=args.device)

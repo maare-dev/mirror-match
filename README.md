@@ -18,11 +18,12 @@ Mirror Match — игра для двух человек перед одной �
 
 ## Установка и запуск из исходников
 
-Нужен Python 3.10 или новее. На Linux и macOS в каталоге проекта выполните:
+Проект проверен на Python 3.12. На Linux в каталоге проекта выполните:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements.txt
 python release.py
 ```
@@ -31,8 +32,18 @@ python release.py
 
 ```powershell
 py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe release.py
+```
+
+На macOS:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python release.py
 ```
 
 `release.py` откроет новое окно терминала, спросит номер камеры (обычно `0`),
@@ -41,6 +52,22 @@ py -m venv .venv
 в этом случае номер камеры берётся из `current_camera.py` (`CURRENT_CAMERA = 0`
 по умолчанию). Если нужная камера не открывается, измените это число или
 попробуйте другой номер при запуске через `release.py`.
+
+### GPU при прямом запуске
+
+`main.py` по умолчанию использует CPU. Для NVIDIA GPU установите версию
+PyTorch с CUDA по [официальной инструкции](https://docs.pytorch.org/get-started/)
+и проверьте, что `python -c "import torch; print(torch.cuda.is_available())"`
+выводит `True`. Затем запустите:
+
+```bash
+python main.py --camera 0 --device cuda:0
+```
+
+Вариант `--device auto` использует CUDA, если она доступна, и CPU в остальных
+случаях. Если CUDA недоступна, принудительный `cuda:0` выдаст понятную ошибку.
+Готовый CPU-бинарник из `dist/` работает только на CPU; переключатель относится
+к запуску из исходников.
 
 ## Как играть
 

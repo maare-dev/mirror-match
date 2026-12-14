@@ -5,6 +5,7 @@ from typing import Any
 import config
 import cv2
 import graphics
+import torch
 from memory import PlayerInfo
 from pose_math import how_close
 from poses import POSES
@@ -31,11 +32,11 @@ def _r(*args) -> tuple[Any, ...]:
     return args
 
 
-def run(cap: cv2.VideoCapture) -> tuple[int, int]:
+def run(cap: cv2.VideoCapture, device: str = "cpu") -> tuple[int, int]:
     """
     game scene
 
-    args - current video capture
+    args - current video capture and inference device
 
     returns game scores
     """
@@ -46,7 +47,11 @@ def run(cap: cv2.VideoCapture) -> tuple[int, int]:
 
     model_path = Path(__file__).parent / "yolo26s-pose.pt"
     model = YOLO(model_path)
-    model.to("cpu")
+    if device == "auto":
+        device = "cuda:0" if torch.cuda.is_available() else "cpu"
+    if device.startswith("cuda") and not torch.cuda.is_available():
+        raise RuntimeError("CUDA is unavailable. Check the NVIDIA driver and PyTorch installation.")
+    model.to(device)
 
     current_pose = random.choice(list(POSES.keys()))
     frames = 0
